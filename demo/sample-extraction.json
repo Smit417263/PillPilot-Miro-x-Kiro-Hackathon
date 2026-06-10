@@ -1,0 +1,26 @@
+{
+  "diagnosisText": "Atrial fibrillation (new)",
+  "items": [
+    {
+      "drugName": "Warfarin",
+      "dosage": "5 mg",
+      "frequency": "once daily",
+      "durationDays": null,
+      "confidence": 0.95
+    },
+    {
+      "drugName": "Ibuprofen",
+      "dosage": "400 mg",
+      "frequency": "three times daily as needed",
+      "durationDays": null,
+      "confidence": 0.9
+    },
+    {
+      "drugName": "Omeprazole",
+      "dosage": "20 mg",
+      "frequency": "once daily",
+      "durationDays": null,
+      "confidence": 0.92
+    }
+  ]
+}

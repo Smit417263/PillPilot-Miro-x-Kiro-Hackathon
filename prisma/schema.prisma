@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  dob       DateTime
+  notes     String?
+  createdAt DateTime @default(now())
+
+  medications   Medication[]
+  conditions    Condition[]
+  statusEffects StatusEffect[]
+  allergies     Allergy[]
+  prescriptions Prescription[]
+}
+
+enum MedStatus {
+  ongoing
+  past
+}
+
+model Medication {
+  id        String     @id @default(cuid())
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  dosage    String?
+  frequency String?
+  reason    String?
+  startedOn String?
+  endedOn   String?
+  status    MedStatus  @default(ongoing)
+}
+
+enum ConditionStatus {
+  current
+  past
+}
+
+model Condition {
+  id           String          @id @default(cuid())
+  userId       String
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  diagnosedOn  String?
+  status       ConditionStatus @default(current)
+}
+
+enum EffectStatus {
+  current
+  past
+}
+
+model StatusEffect {
+  id     String       @id @default(cuid())
+  userId String
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label  String
+  status EffectStatus @default(current)
+}
+
+model Allergy {
+  id        String @id @default(cuid())
+  userId    String
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  substance String
+  reaction  String?
+}
+
+model Prescription {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  imageUrl      String?  @db.Text // base64 data URL of the captured photo
+  diagnosisText String?
+  rawExtracted  Json?
+  capturedAt    DateTime @default(now())
+
+  items       PrescriptionItem[]
+  explanation Explanation?
+}
+
+model PrescriptionItem {
+  id             String       @id @default(cuid())
+  prescriptionId String
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  drugName       String
+  dosage         String?
+  frequency      String?
+  durationDays   Int?
+  confidence     Float?
+}
+
+model Explanation {
+  id                 String       @id @default(cuid())
+  prescriptionId     String       @unique
+  prescription       Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  summary            String       @db.Text
+  perDrugExplanation Json
+  conflicts          Json
+  createdAt          DateTime     @default(now())
+}
